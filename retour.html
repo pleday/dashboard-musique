@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Connexion — Dashboard musique</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 20px; line-height: 1.6; background:#0f1115; color:#e8e9ec; }
+  a { color:#7aa7ff; }
+</style>
+</head>
+<body>
+<h2>Connexion à YouTube Music</h2>
+<p id="m">Transmission de l’autorisation à la tablette…</p>
+<script>
+// Page de retour de la connexion Google : elle renvoie l'autorisation vers la tablette,
+// sur le réseau Wi-Fi de la maison. L'adresse de la tablette est dans le paramètre "state".
+// Par sécurité, seules les adresses du réseau local sont acceptées.
+(function () {
+  const p = new URLSearchParams(location.search);
+  const m = document.getElementById("m");
+  if (p.get("error")) { m.textContent = "Connexion annulée (" + p.get("error") + "). Vous pouvez fermer cette page."; return; }
+  const state = p.get("state") || "", code = p.get("code") || "";
+  const host = state.split(".").slice(1).join(".");      // state = "<jeton>.<ip:port>"
+  const ok = /^(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|127\.0\.0\.1):\d{2,5}$/.test(host);
+  if (!code || !ok) { m.textContent = "Lien de retour invalide."; return; }
+  const url = "http://" + host + "/oauth2callback?code=" + encodeURIComponent(code) + "&state=" + encodeURIComponent(state);
+  history.replaceState(null, "", location.pathname);    // retire le code de l'historique
+  location.replace(url);
+  setTimeout(() => { m.innerHTML = 'Si rien ne se passe, vérifiez que cet appareil est sur le même Wi-Fi que la tablette, puis <a href="' + url + '">touchez ici</a>.'; }, 4000);
+})();
+</script>
+</body>
+</html>
